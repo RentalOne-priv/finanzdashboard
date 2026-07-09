@@ -12,6 +12,10 @@
 
 # testing
 /coverage
+/.nyc_output
+/test-results/
+/playwright-report/
+/playwright/.cache/
 
 # next.js
 /.next/
@@ -19,9 +23,11 @@
 
 # production
 /build
+/dist
 
 # misc
 .DS_Store
+Thumbs.db
 *.pem
 
 # debug
@@ -29,9 +35,13 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+lerna-debug.log*
+*.log
 
 # env files (can opt-in for committing if needed)
-.env*
+.env
+.env.*
+!.env.example
 
 # vercel
 .vercel
@@ -39,3 +49,48 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# IDEs and editors
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+*.swp
+*.swo
+*~
+
+# OS
+.AppleDouble
+.LSOverride
+Desktop.ini
+$RECYCLE.BIN/
+
+# caches
+.eslintcache
+.stylelintcache
+.turbo/
+.cache/
+.parcel-cache/
+
+# package manager
+.npm/
+.pnpm-store/
+
+# local databases / secrets
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.key
+
+# Claude Code: lokale Berechtigungen (nutzerspezifisch)
+.claude/settings.local.json
+
+# generated prisma client
+/src/generated/prisma
+
+# playwright artifacts
+.playwright-mcp/

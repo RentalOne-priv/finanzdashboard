@@ -1,26 +1,166 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-geist-sans);
+  --color-brand-cyan: var(--brand-cyan);
+  --color-brand-orange: var(--brand-orange);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-8: var(--chart-8);
+  --color-chart-7: var(--chart-7);
+  --color-chart-6: var(--chart-6);
+  --color-status-good: var(--status-good);
+  --color-status-warning: var(--status-warning);
+  --color-status-critical: var(--status-critical);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/*
+ * RentalOne Corporate Design
+ * Background #f7f7f7 · Main #32495e · Highlights #27c2ff (Cyan) und #f2661f (Orange)
+ * Weiße Karten auf hellgrauem Hintergrund; Main-Farbe für Text/Buttons, Highlights
+ * sparsam als Akzente. Ein-/Auszahlungen bleiben grün/rot (Status-Farben).
+ */
+:root {
+  /* Brand-Highlights (als Akzente: Fokus-Ringe, aktive Elemente, Chart-Slots) */
+  --brand-cyan: #27c2ff;
+  --brand-orange: #f2661f;
+
+  --background: #f7f7f7;
+  --foreground: #32495e;
+  --card: #ffffff;
+  --card-foreground: #32495e;
+  --popover: #ffffff;
+  --popover-foreground: #32495e;
+  --primary: #32495e;
+  --primary-foreground: #ffffff;
+  --secondary: #eaeef2;
+  --secondary-foreground: #32495e;
+  --muted: #eef0f2;
+  --muted-foreground: #64748b;
+  --accent: #e6f6ff; /* zarter Cyan-Ton für Hover/Akzent-Flächen */
+  --accent-foreground: #32495e;
+  --destructive: #d03b3b;
+  --border: #e2e5e9;
+  --input: #d6dbe1;
+  --ring: #27c2ff; /* Fokus-Ring in Highlight-Cyan */
+  /* Kategoriale Chart-Palette — on-brand (Main + Highlights + ergänzende Hues) */
+  --chart-1: #32495e;
+  --chart-2: #27c2ff;
+  --chart-3: #f2661f;
+  --chart-4: #6b8fb5;
+  --chart-5: #8a5cf0;
+  --chart-6: #45b48a;
+  --chart-7: #d55181;
+  --chart-8: #9aa7b3;
+  /* Status-Farben fürs Frühwarnsystem (Ampel + Ein-/Auszahlungen; immer mit Icon/Text) */
+  --status-good: #1a9e4b;
+  --status-warning: #d99a00; /* Ampel „Gelb“ — Gold für Lesbarkeit auf Hell */
+  --status-critical: #d03b3b;
+  --radius: 0.625rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #32495e;
+  --sidebar-primary: #32495e; /* aktiver Menüpunkt */
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eef6fb; /* Hover-Fläche, zarter Cyan-Ton */
+  --sidebar-accent-foreground: #32495e;
+  --sidebar-border: #e2e5e9;
+  --sidebar-ring: #27c2ff;
+}
+
+.dark {
+  /* Dunkle Variante des Corporate Designs (Slate-Töne, gleiche Highlights). */
+  --brand-cyan: #3fcbff;
+  --brand-orange: #ff7d3b;
+
+  --background: #1a232d;
+  --foreground: #eef2f6;
+  --card: #22303d;
+  --card-foreground: #eef2f6;
+  --popover: #22303d;
+  --popover-foreground: #eef2f6;
+  --primary: #27c2ff; /* im Dunkeln ist Cyan die tragende Akzentfarbe */
+  --primary-foreground: #10202b;
+  --secondary: #2c3b49;
+  --secondary-foreground: #eef2f6;
+  --muted: #2c3b49;
+  --muted-foreground: #9fb0be;
+  --accent: #24384a;
+  --accent-foreground: #eef2f6;
+  --destructive: #e66767;
+  --border: #33434f;
+  --input: #3a4b58;
+  --ring: #27c2ff;
+  --chart-1: #6fb2e8;
+  --chart-2: #3fcbff;
+  --chart-3: #ff7d3b;
+  --chart-4: #9ab8d6;
+  --chart-5: #a98cf3;
+  --chart-6: #5fc8a2;
+  --chart-7: #e07aa3;
+  --chart-8: #aab7c3;
+  --status-good: #34c26b;
+  --status-warning: #f0b429;
+  --status-critical: #e66767;
+  --sidebar: #1f2b36;
+  --sidebar-foreground: #eef2f6;
+  --sidebar-primary: #27c2ff;
+  --sidebar-primary-foreground: #10202b;
+  --sidebar-accent: #24384a;
+  --sidebar-accent-foreground: #eef2f6;
+  --sidebar-border: #33434f;
+  --sidebar-ring: #27c2ff;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
 }

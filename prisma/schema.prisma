@@ -1,0 +1,127 @@
+// Prisma-Schema für das RentalOne Liquiditäts-Dashboard.
+//
+// Konventionen:
+// - Alle Geldbeträge sind ganze Cent (Int) — nie Kommazahlen, keine Rundungsfehler.
+// - "Enum"-Felder sind Strings, weil SQLite keine echten Enums kennt.
+//   Die gültigen Werte werden im Code per Zod validiert (src/lib/liquidity/types.ts).
+//   So bleibt der spätere Wechsel auf Postgres (Supabase) ohne Schema-Umbau möglich.
+// - Monats-Felder ("month") sind Strings im Format "JJJJ-MM", z. B. "2026-07".
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// Tatsächlicher Kontostand zu einem Stichtag. Maximal ein Eintrag pro Monat;
+// er verankert die Projektion neu (Plan/Ist-Abgleich).
+model ActualBalance {
+  id          String   @id @default(cuid())
+  month       String   @unique // "JJJJ-MM"
+  date        DateTime // genaues Ablese-/Stichtagsdatum
+  amountCents Int
+  note        String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Wiederkehrende Fixkosten. interval: MONTHLY | QUARTERLY | SEMIANNUAL | ANNUAL.
+// Nicht-monatliche Posten werden in den Monaten fällig, deren Abstand zum
+// Startmonat ein Vielfaches des Intervalls ist.
+model FixedCost {
+  id          String    @id @default(cuid())
+  name        String
+  amountCents Int
+  interval    String
+  startDate   DateTime
+  endDate     DateTime?
+  category    String
+  note        String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+// Tatsächlich angefallene variable Kosten (Ist), pro Monat und Kategorie erfasst.
+// Die Planung läuft über das Budget-Modell; isActual bleibt zwecks Kompatibilität
+// bestehen, neue Einträge sind immer Ist (true).
+model VariableCost {
+  id          String   @id @default(cuid())
+  month       String // "JJJJ-MM"
+  category    String
+  amountCents Int
+  isActual    Boolean  @default(true)
+  note        String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Ein Budget = geplanter Betrag pro Monat für eine Kategorie über einen
+// Zeitraum (startMonth bis endMonth einschließlich; endMonth = null heißt
+// unbefristet). Ist-Kosten mit derselben Kategorie werden dem Budget zugeordnet.
+// Zeiträume derselben Kategorie dürfen sich nicht überschneiden (Code-Validierung).
+// Speist die Projektion für Monate ohne erfassten Ist-Wert.
+model Budget {
+  id          String   @id @default(cuid())
+  name        String // z. B. "Marketingbudget 2026"
+  category    String
+  amountCents Int // pro Monat
+  startMonth  String // "JJJJ-MM"
+  endMonth    String? // "JJJJ-MM" oder null = unbefristet
+  note        String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Wiederkehrende Einnahmen (v. a. Abo-Umsatz), optional mit monatlicher
+// Wachstumsrate in Prozent (Zinseszins ab Startmonat).
+model RecurringRevenue {
+  id                 String    @id @default(cuid())
+  name               String
+  monthlyAmountCents Int
+  growthRatePercent  Float?
+  startDate          DateTime
+  endDate            DateTime?
+  note               String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+}
+
+// Terminierte Einmalzahlungen mit konkretem Fälligkeitsdatum.
+// direction: INCOMING (Einzahlung) | OUTGOING (Auszahlung).
+model ScheduledPayment {
+  id          String   @id @default(cuid())
+  name        String
+  amountCents Int
+  direction   String
+  dueDate     DateTime
+  category    String
+  note        String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Nutzerkonten für den Login (Auth.js Credentials, JWT-Sessions — daher keine
+// Session-Tabelle nötig). Passwörter nur als bcrypt-Hash.
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// App-Einstellungen als Singleton (immer id = 1).
+// reserveMode: FIXED_AMOUNT (fester Betrag) | MONTHS_OF_FIXED_COSTS (X Monatsfixkosten).
+model AppSettings {
+  id                 Int      @id @default(1)
+  reserveMode        String   @default("FIXED_AMOUNT")
+  reserveAmountCents Int?
+  reserveMonths      Float?
+  warningMonths      Int      @default(3) // Vorwarnzeit der Ampel in Monaten
+  horizonMonths      Int      @default(18) // Planungshorizont
+  updatedAt          DateTime @updatedAt
+}
