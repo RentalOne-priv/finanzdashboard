@@ -5,13 +5,25 @@
 // Alle Beträge in Cent (× 100).
 
 import "dotenv/config";
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcryptjs";
 import { PrismaClient } from "../src/generated/prisma/client";
 
-const adapter = new PrismaBetterSqlite3({
-  url: process.env.DATABASE_URL ?? "file:./prisma/dev.db",
-});
+const connectionString = process.env.DATABASE_URL;
+if (!connectionString) throw new Error("DATABASE_URL ist nicht gesetzt.");
+
+// Schutz: Der Seed LÖSCHT alle Planungsdaten. Gegen die Produktionsdatenbank
+// (Supabase) läuft er nur mit ausdrücklicher Bestätigung.
+if (connectionString.includes("supabase.co") && process.env.FORCE_SEED !== "1") {
+  console.error(
+    "Abbruch: DATABASE_URL zeigt auf Supabase (Produktivdaten!). " +
+      "Der Seed würde alle Planungsdaten überschreiben. " +
+      "Wenn das wirklich gewollt ist: FORCE_SEED=1 npx prisma db seed",
+  );
+  process.exit(1);
+}
+
+const adapter = new PrismaPg({ connectionString });
 const prisma = new PrismaClient({ adapter });
 
 const EUR = (euros: number) => Math.round(euros * 100);

@@ -1,20 +1,19 @@
 // Prisma-Client als Singleton (verhindert im Dev-Modus zu viele Verbindungen
-// durch Hot-Reload). Prisma 7 braucht einen Treiber-Adapter — lokal SQLite.
-//
-// Umstieg auf Supabase-Postgres beim Deployment:
-//   1. In prisma/schema.prisma den Provider auf "postgresql" stellen.
-//   2. DATABASE_URL in der Server-Env auf den Supabase-Connection-String setzen.
-//   3. Diesen Adapter durch @prisma/adapter-pg ersetzen.
+// durch Hot-Reload). Prisma 7 braucht einen Treiber-Adapter — hier Postgres
+// (Supabase) über den Transaction-Pooler (DATABASE_URL, Port 6543).
+// Migrationen laufen getrennt über DIRECT_URL (siehe prisma.config.ts).
 
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
 function createClient(): PrismaClient {
-  const adapter = new PrismaBetterSqlite3({
-    url: process.env.DATABASE_URL ?? "file:./prisma/dev.db",
-  });
+  const connectionString = process.env.DATABASE_URL;
+  if (!connectionString) {
+    throw new Error("DATABASE_URL ist nicht gesetzt (Supabase-Transaction-Pooler-String).");
+  }
+  const adapter = new PrismaPg({ connectionString });
   return new PrismaClient({ adapter });
 }
 
